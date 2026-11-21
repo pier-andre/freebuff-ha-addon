@@ -22,6 +22,10 @@ et peut recevoir un jeton dédié pour accéder à l'API locale de Home Assistan
   tableaux de bord, les fichiers YAML avec sauvegarde et les traces ; l'API REST reste le repli ;
 - lit les journaux de vos autres add-ons, de Home Assistant Core et du Supervisor depuis le
   terminal (`apps`, `applog <slug|core|supervisor|host>`), d'où `hassio_api` et le rôle `manager` ;
+- garde les sauvegardes légères sans aucun réglage : les navigateurs Playwright et le cache npm que
+  la CLI télécharge dans `/data` sont déclarés dans `backup_exclude`, environ 300 Mo compressés en
+  moins par sauvegarde, quelle qu'en soit l'auteure ; `DOCS.md` indique aussi comment écarter
+  l'add-on d'une sauvegarde, couche Docker de ~1,1 Go comprise ;
 - lance l'agent d'un mot (`fr`, soit `freebuff --trust-agents`) et arrête l'add-on depuis le
   terminal (`ex`) ; l'arrêt est propre dans les deux cas, sans état d'erreur dans l'onglet
   **Informations** ;

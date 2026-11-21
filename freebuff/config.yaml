@@ -1,5 +1,5 @@
 name: "Freebuff CLI"
-version: "0.2.19"
+version: "0.2.20"
 slug: "freebuff"
 description: "Agent de code Freebuff dans un terminal web, pour coder vos add-ons et vos dépôts Git"
 url: "https://github.com/pier-andre/freebuff-ha-addon/tree/main/freebuff"
@@ -30,6 +30,23 @@ homeassistant_api: true
 # panneau reste réservé aux administrateurs (`panel_admin`).
 hassio_api: true
 hassio_role: manager
+# Ce que les sauvegardes emportent. Le Supervisor inclut `/data` dans toute
+# sauvegarde de l'add-on, quelle que soit son auteure : bouton « Créer une
+# sauvegarde », sauvegarde automatique de Home Assistant, add-on Samba Backup,
+# intégration auto_backup. Or `/data` grossit vite : la CLI télécharge un
+# navigateur Playwright et garde le cache de npm (747 Mo à eux deux, sur 952 Mo
+# mesurés ici). Ces deux dossiers se reconstruisent d'eux-mêmes : les exclure
+# fait passer les données de l'add-on de ~368 Mo à ~66 Mo compressés.
+# Les motifs sont comparés au chemin tel que le Supervisor le voit (`/data/...`),
+# et un dossier exclu l'est avec tout son contenu ; le doublon `/*` couvre le
+# contenu au cas où seul le contenu serait testé. Ne sont exclus que des caches :
+# la session (`.config/manicode`), l'historique (`message-history.json`),
+# `projects/` et `/data/options.json` restent sauvegardés.
+backup_exclude:
+  - "/data/freebuff/.cache"
+  - "/data/freebuff/.cache/*"
+  - "/data/freebuff/.npm"
+  - "/data/freebuff/.npm/*"
 map:
   - local_apps:rw
   - homeassistant_config:rw

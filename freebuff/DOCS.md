@@ -52,6 +52,64 @@ Si vous renseignez l'option `github_token`, ce token est utilisé automatiquemen
 `push` et `pull` vers GitHub fonctionnent sans rien saisir, y compris pour l'agent. Le token doit
 autoriser le contenu (`Contents: read/write`) sur les dépôts concernés.
 
+## Sauvegardes
+
+Home Assistant inclut le dossier `/data` de chaque add-on dans ses sauvegardes. Celui de Freebuff
+grossit vite : la CLI y télécharge un navigateur Playwright et garde le cache de npm — 747 Mo à eux
+deux, sur 952 Mo mesurés ici. `backup_exclude` dans `config.yaml` les écarte, parce qu'ils se
+reconstruisent d'eux-mêmes au prochain besoin :
+
+| Chemin | Taille | Contenu | Sauvegardé |
+| --- | --- | --- | --- |
+| `/data/freebuff/.cache` | 658 Mo | navigateurs Playwright | non |
+| `/data/freebuff/.npm` | 89 Mo | cache npm | non |
+| `/data/freebuff/projects` | 68 Mo | conversation par dossier de travail | oui |
+| `/data/freebuff/.config/manicode` | 138 Mo | session, réglages, CLI auto-téléchargée | oui |
+| `/data/freebuff/message-history.json`, `/data/options.json` | — | historique, vos options | oui |
+
+Les données de l'add-on passent ainsi d'environ 368 Mo à **66 Mo compressés** par sauvegarde. Rien à
+configurer : le réglage est dans le manifeste de l'add-on, donc il vaut pour **toutes** les
+sauvegardes, y compris celles que Home Assistant crée lui-même depuis **Paramètres → Système →
+Sauvegardes**, celles d'un autre add-on (Samba Backup, Google Drive Backup) et celles d'une
+intégration comme Auto Backup. Seuls des caches sont exclus : une restauration retrouve votre
+session, votre historique, vos options et le contenu de `projects/`.
+
+### Écarter l'add-on d'une sauvegarde
+
+`backup_exclude` ne retire pas la couche Docker de l'add-on : construit sur l'appareil (aucune image
+publiée), il embarque `image.tar`, environ **1,1 Go**, exporté à chaque sauvegarde. Le seul moyen de
+l'éviter est d'exclure l'add-on entier, à faire dans votre automatisation de sauvegarde. Avec
+l'intégration **Auto Backup** et le blueprint `jcwillox/automatic_backups.yaml` :
+
+1. ouvrez l'automatisation, puis **Options avancées** ;
+2. dans **Backup Action (Optional)**, donnez une action `auto_backup.backup` qui reprend `name`,
+   `encrypted`, `password`, `keep_days` et `location` du blueprint, en ajoutant
+   `exclude_addons: ["Freebuff CLI"]` ;
+3. décochez **Use Backup Action for Hourly Backups Only** : coché (valeur par défaut), votre action
+   ne servirait qu'aux sauvegardes de 3 h et la sauvegarde quotidienne resterait complète.
+
+```yaml
+action: auto_backup.backup
+data:
+  name: "{{ name }}"
+  encrypted: "{{ encrypted }}"
+  password: "{{ password }}"
+  keep_days: "{{ keep_days }}"
+  location: "{{ location }}"
+  exclude_addons:
+    - Freebuff CLI
+```
+
+Le nom est celui affiché dans la boutique (**Freebuff CLI**), pas le slug `dc337d8e_freebuff`. Seul
+`exclude_addons` ne vide pas la sauvegarde : elle devient « partielle » mais garde tous les autres
+add-ons et tous les dossiers. Si le journal affiche `Addon '...' does not exist`, le nom ne
+correspond à aucun add-on installé — la sauvegarde reste complète, sans erreur.
+
+Autre gain possible, en modifiant votre copie du dépôt : ajouter
+`/data/freebuff/.config/manicode/freebuff` à `backup_exclude` y retire la CLI que Freebuff a
+téléchargée elle-même (~138 Mo, ~45 Mo compressés) ; après une restauration, la version installée au
+build prend le relais.
+
 ## Options
 
 | Option | Description |

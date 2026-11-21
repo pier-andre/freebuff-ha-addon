@@ -5,6 +5,18 @@ ligne dans « Non publié » et incrémente simultanément le `version:` de `con
 
 ## Non publié
 
+## 0.2.20
+- 2026-11-21 — Sauvegardes allégées, sans réglage : `backup_exclude` retire des sauvegardes les
+  navigateurs Playwright (`/data/freebuff/.cache`, 658 Mo) et le cache npm (`/data/freebuff/.npm`,
+  89 Mo), qui se retéléchargent d'eux-mêmes. Mesuré ici : les données de l'add-on passent de 952 Mo
+  à 205 Mo bruts, soit d'environ 368 Mo à **66 Mo compressés** par sauvegarde. Cela vaut pour
+  **toutes** les sauvegardes, y compris celles que Home Assistant déclenche lui-même ou qu'un autre
+  add-on crée : c'est le seul mécanisme que l'add-on peut poser pour ceux qui ne configurent rien.
+  La session, l'historique, `projects/` et les options restent sauvegardés.
+- Exclure l'add-on entier reste la seule façon d'éviter aussi sa couche Docker (`image.tar`, ~1,1 Go,
+  exportée à chaque sauvegarde puisque l'add-on est construit sur l'appareil) ; `DOCS.md` explique
+  comment faire avec l'intégration Auto Backup et le blueprint `jcwillox`. Les deux se complètent.
+
 ## 0.2.19
 - 2026-11-21 — Journaux accessibles depuis le terminal : `apps` liste les add-ons installés,
   `applog <slug>` lit les leurs, `applog core|supervisor|host` ceux de Home Assistant, du
