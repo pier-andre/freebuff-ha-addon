@@ -4,6 +4,9 @@ ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:bookworm
 
 # ttyd n'est pas disponible dans les dépôts Debian Bookworm. Le compiler depuis
 # une version publiée évite de dépendre d'un paquet absent.
+# Cet étage ne sert qu'à ttyd : son build-essential et son cmake sont jetés avec
+# lui. L'image finale installe son propre build-essential (voir plus bas), pour
+# que l'agent compile du C/C++ et les modules npm natifs.
 FROM ${BUILD_FROM} AS ttyd-builder
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -32,8 +35,26 @@ ENV FREEBUFF_CONFIG_DIR=/data/freebuff \
 
 # libatomic1 : depuis Node.js 25, les binaires Linux officiels en dépendent.
 # Sans ce paquet, `node` ne démarre pas ("libatomic.so.1: cannot open shared object file").
+#
+# Chaînes de compilation : l'agent lit et écrit n'importe quel langage, mais ne
+# pouvait exécuter que du JavaScript, faute de runtime. Trois paquets couvrent
+# l'essentiel, mesurés par simulation apt dans l'image (contenu actuel ~405 Mo) :
+#   build-essential           252 Mo, 43 paquets — gcc, g++, make, patch
+#   python3 + python3-venv     27 Mo, 20 paquets — Python 3.11
+#   openjdk-17-jdk-headless   282 Mo, 25 paquets — java et javac
+# Le JDK et non le JRE : 75 Mo de plus, exactement `javac`. Un JRE ne sert qu'à
+# lancer un .jar (jadx, apktool), pas à compiler le Java écrit par l'agent.
+# python3-venv n'est pas décoratif : Debian 12 marque son Python « géré par le
+# système » (PEP 668) et `pip install` seul échoue (externally-managed-environment).
+# build-essential rend aussi `npm install` possible pour les modules à liaison
+# native (node-gyp a besoin de g++, make et python3).
+# Coût : ~560 Mo de plus, donc un image.tar d'environ 1,5 Go que le Supervisor
+# exporte dans chaque sauvegarde — d'où « Écarter l'add-on d'une sauvegarde »
+# dans DOCS.md. `cmake`, `python3-dev` et les autres langages restent dehors :
+# l'option `extra_packages` les installe à la demande.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        build-essential \
         ca-certificates \
         curl \
         git \
@@ -45,8 +66,11 @@ RUN apt-get update \
         libuv1 \
         libwebsockets17 \
         libwebsockets-evlib-uv \
+        openjdk-17-jdk-headless \
         openssh-client \
         procps \
+        python3 \
+        python3-venv \
         tmux \
         xz-utils \
     && rm -rf /var/lib/apt/lists/*

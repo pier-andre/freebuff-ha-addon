@@ -5,6 +5,29 @@ ligne dans « Non publié » et incrémente simultanément le `version:` de `con
 
 ## Non publié
 
+## 0.2.21
+- 2026-11-21 — Chaînes de compilation dans l'image : `build-essential`, `python3` + `python3-venv`
+  et `openjdk-17-jdk-headless`. L'agent peut désormais compiler du C/C++, exécuter du Python et
+  compiler du Java sortis de la boîte, et `npm install` fonctionne pour les modules à liaison native
+  (`node-gyp` a besoin de g++, make et python3). Poids mesurés par simulation apt dans l'image :
+  252 Mo en 43 paquets, 27 Mo en 20 paquets et 282 Mo en 25 paquets, soit environ 560 Mo de plus
+  qu'en 0.2.20 — le contenu de l'image passe de ~405 Mo à ~965 Mo.
+- Le JDK plutôt que le JRE : `openjdk-17-jdk-headless` coûte 75 Mo de plus que
+  `openjdk-17-jre-headless`, et la différence est exactement `javac`. Un JRE ne sert qu'à lancer un
+  `.jar` (jadx, apktool), pas à compiler le Java que l'agent écrit. Les deux sont *headless*, sans
+  interface graphique.
+- `python3-venv` est requis, pas décoratif : Debian 12 marque son Python « géré par le système »
+  (PEP 668), donc un `pip install` hors environnement virtuel échoue avec
+  `externally-managed-environment`. `python3-dev` (+57 Mo) reste dehors : les roues binaires
+  couvrent presque toutes les extensions, et `extra_packages` le pose au besoin.
+- `cmake` et `pkg-config` (77 Mo), `ruby`, `php-cli`, `rustc`/`cargo` restent dehors :
+  `extra_packages` les installe à la demande, et donc les réinstalle à chaque démarrage.
+- Conséquence à connaître : l'add-on est construit sur l'appareil, si bien que `image.tar` passe
+  d'environ 1,1 Go à ~1,5 Go et alourdit chaque sauvegarde d'autant. L'exclusion de l'add-on
+  décrite dans `DOCS.md` cesse d'être une optimisation pour devenir le réglage recommandé.
+- L'étage `ttyd-builder` est conservé : il garde `/src/ttyd` hors de l'image finale, et son
+  `build-essential` reste indépendant de celui de l'étage final.
+
 ## 0.2.20
 - 2026-11-21 — Sauvegardes allégées, sans réglage : `backup_exclude` retire des sauvegardes les
   navigateurs Playwright (`/data/freebuff/.cache`, 658 Mo) et le cache npm (`/data/freebuff/.npm`,

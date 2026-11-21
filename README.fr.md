@@ -25,7 +25,7 @@ et peut recevoir un jeton dédié pour accéder à l'API locale de Home Assistan
 - garde les sauvegardes légères sans aucun réglage : les navigateurs Playwright et le cache npm que
   la CLI télécharge dans `/data` sont déclarés dans `backup_exclude`, environ 300 Mo compressés en
   moins par sauvegarde, quelle qu'en soit l'auteure ; `DOCS.md` indique aussi comment écarter
-  l'add-on d'une sauvegarde, couche Docker de ~1,1 Go comprise ;
+  l'add-on d'une sauvegarde, couche Docker de ~1,5 Go comprise depuis la 0.2.21 ;
 - lance l'agent d'un mot (`fr`, soit `freebuff --trust-agents`) et arrête l'add-on depuis le
   terminal (`ex`) ; l'arrêt est propre dans les deux cas, sans état d'erreur dans l'onglet
   **Informations** ;

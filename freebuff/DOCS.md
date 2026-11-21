@@ -77,7 +77,8 @@ session, votre historique, vos options et le contenu de `projects/`.
 ### Écarter l'add-on d'une sauvegarde
 
 `backup_exclude` ne retire pas la couche Docker de l'add-on : construit sur l'appareil (aucune image
-publiée), il embarque `image.tar`, environ **1,1 Go**, exporté à chaque sauvegarde. Le seul moyen de
+publiée), il embarque `image.tar`, environ **1,5 Go** depuis que l'image contient les chaînes de
+compilation (0.2.21), exporté à chaque sauvegarde. Le seul moyen de
 l'éviter est d'exclure l'add-on entier, à faire dans votre automatisation de sauvegarde. Avec
 l'intégration **Auto Backup** et le blueprint `jcwillox/automatic_backups.yaml` :
 
@@ -116,7 +117,7 @@ build prend le relais.
 | --- | --- |
 | `git_name` | Nom utilisé pour les commits créés par l'agent |
 | `git_email` | E-mail utilisé pour les commits créés par l'agent |
-| `extra_packages` | Paquets Debian à installer au démarrage (ex. `python3`, `build-essential`) |
+| `extra_packages` | Paquets Debian à installer au démarrage, en plus de ceux de l'image (ex. `cmake`, `python3-dev`, `ruby`, `php-cli`, `rustc` + `cargo`, `jadx`) |
 | `github_token` | Jeton d'accès GitHub utilisé par `git` pour push/pull sans saisie manuelle (facultatif) |
 | `home_assistant_url` | Adresse de votre instance, ex. `http://homeassistant:8123` ou `https://ha.exemple.ca` (facultatif, défaut `http://homeassistant:8123`) |
 | `home_assistant_port` | Port de l'API si l'URL n'en contient pas (facultatif, défaut `8123`) |
@@ -158,6 +159,45 @@ journal cesse alors. Dès que `ha_mcp_url` et `ha_mcp_token` sont renseignées (
 que si les deux nouvelles sont vides, et cela retire deux champs de la page de configuration. Elles
 restent déclarées dans `config.yaml` parce que le Supervisor supprime de `options.json` toute option
 absente du schéma : les retirer tout de suite aurait effacé l'URL avant la reprise.
+
+## Compiler et exécuter d'autres langages
+
+L'agent lit et modifie du code dans n'importe quel langage ; pour l'exécuter, l'image embarque depuis
+la 0.2.21 :
+
+| Outil | Ce qu'il permet |
+| --- | --- |
+| `build-essential` | `gcc`, `g++`, `make`, `patch` : C, C++, `make`, extensions natives de npm (`node-gyp`) |
+| `python3`, `python3-venv` | Python 3.11, environnements virtuels |
+| `openjdk-17-jdk-headless` | `java` et `javac` : compiler et lancer du Java, apktool, jadx |
+
+Les deux composants Java sont *headless* : ni interface graphique ni polices, mais compilation et
+exécution complètes. Node.js, npm, `git`, `jq`, `curl`, `nano` et `tmux` sont déjà là (voir les
+README).
+
+**Python** : Debian marque son Python « géré par le système » (PEP 668), donc `pip install` seul
+répond `externally-managed-environment`. Passez par un environnement virtuel :
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+```
+
+**Le reste** s'ajoute avec l'option `extra_packages`, en noms de paquets Debian : `cmake` (projets
+CMake), `python3-dev` (en-têtes pour compiler des extensions), `ruby`, `php-cli`, `rustc` et
+`cargo`, `golang`, `jadx`, `apktool`. Deux choses à savoir :
+
+- ces paquets sont installés à **chaque démarrage** (`apt-get update` puis `apt-get install`), soit
+  quelques secondes de plus au boot, et ils vivent dans la couche du conteneur : une reconstruction
+  ou une mise à jour de l'add-on les efface, le démarrage suivant les remet ;
+- pour un outil utilisé tous les jours, ajoutez-le plutôt au `Dockerfile` de votre copie du dépôt :
+  une seule installation, au build, et rien à attendre au démarrage.
+
+Le JDK satisfait déjà la dépendance Java de `jadx` et `apktool` : `extra_packages: ["jadx", "apktool"]`
+ne retélécharge donc pas un runtime de 200 Mo. Pour n'avoir que l'exécution, remplacez
+`openjdk-17-jdk-headless` par `openjdk-17-jre-headless` dans le `Dockerfile` : 75 Mo de moins, sans
+`javac`.
 
 ## Raccourcis du terminal
 

@@ -27,7 +27,7 @@ Assistant, and can hold a dedicated token for the local Home Assistant API.
 - keeps backups small without any setting: the Playwright browsers and the npm cache the CLI
   downloads into `/data` are listed in `backup_exclude`, about 300 MB less per compressed backup,
   for every backup whoever creates it; `DOCS.md` also shows how to leave the add-on out of a
-  backup entirely, its ~1.1 GB image layer included;
+  backup entirely, its ~1.5 GB image layer included since 0.2.21;
 - starts the agent with one word (`fr`, i.e. `freebuff --trust-agents`) and stops the add-on from
   the terminal (`ex`); both stop cleanly, with no error state in the **Log** tab;
 - adapts the terminal to a phone: finger scrolling of the conversation (swipe translated into wheel
