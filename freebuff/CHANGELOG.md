@@ -5,6 +5,7 @@ ligne dans « Non publié » et incrémente simultanément le `version:` de `con
 
 ## Non publié
 
+- 2026-11-22 — `nodejs/node` 26.13.0 → 26.13.1 (mise à jour correctif)
 ## 0.2.21
 - 2026-11-21 — Chaînes de compilation dans l'image : `build-essential`, `python3` + `python3-venv`
   et `openjdk-17-jdk-headless`. L'agent peut désormais compiler du C/C++, exécuter du Python et
