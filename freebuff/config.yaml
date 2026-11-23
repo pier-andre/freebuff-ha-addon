@@ -1,5 +1,5 @@
 name: "Freebuff CLI"
-version: "0.2.21"
+version: "0.2.22"
 slug: "freebuff"
 description: "Agent de code Freebuff dans un terminal web, pour coder vos add-ons et vos dépôts Git"
 url: "https://github.com/pier-andre/freebuff-ha-addon/tree/main/freebuff"
@@ -37,16 +37,17 @@ hassio_role: manager
 # navigateur Playwright et garde le cache de npm (747 Mo à eux deux, sur 952 Mo
 # mesurés ici). Ces deux dossiers se reconstruisent d'eux-mêmes : les exclure
 # fait passer les données de l'add-on de ~368 Mo à ~66 Mo compressés.
-# Les motifs sont comparés au chemin tel que le Supervisor le voit (`/data/...`),
-# et un dossier exclu l'est avec tout son contenu ; le doublon `/*` couvre le
-# contenu au cas où seul le contenu serait testé. Ne sont exclus que des caches :
-# la session (`.config/manicode`), l'historique (`message-history.json`),
-# `projects/` et `/data/options.json` restent sauvegardés.
+# `backup_exclude` est testé par `Path.match` sur le chemin vu par le Supervisor
+# (`/data/addons/data/<slug>/<chemin>`), ancré à droite, et `*` ne traverse pas
+# un `/` (supervisor/apps/app.py, `_is_excluded_by_filter`). Un motif absolu
+# `/data/...` ne correspond donc jamais : la sauvegarde du 2026-11-23 contenait
+# encore les 656 Mo de navigateurs Playwright. Nommer le dossier suffit, car un
+# dossier exclu n'est pas parcouru — vérifié sur une app de test jetable.
+# Ne sont exclus que des caches : la session (`.config/manicode`), l'historique
+# (`message-history.json`), `projects/` et `/data/options.json` restent sauvegardés.
 backup_exclude:
-  - "/data/freebuff/.cache"
-  - "/data/freebuff/.cache/*"
-  - "/data/freebuff/.npm"
-  - "/data/freebuff/.npm/*"
+  - "*/freebuff/.cache"
+  - "*/freebuff/.npm"
 map:
   - local_apps:rw
   - homeassistant_config:rw

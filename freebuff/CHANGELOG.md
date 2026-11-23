@@ -5,6 +5,15 @@ ligne dans « Non publié » et incrémente simultanément le `version:` de `con
 
 ## Non publié
 
+## 0.2.22
+- 2026-11-23 — `backup_exclude` réparé : les motifs absolus (`/data/freebuff/.cache`)
+  ne correspondaient jamais au chemin testé par le Supervisor (`Path.match`, ancré à
+  droite, appliqué à `/data/addons/data/<slug>/…`), donc la sauvegarde du 2026-11-23
+  transportait encore 656 Mo de navigateurs Playwright et 84 Mo de cache npm. Les
+  motifs deviennent `*/freebuff/.cache` et `*/freebuff/.npm` : un dossier qui
+  correspond n'est pas parcouru, tout son contenu sort de l'archive. Vérifié sur une
+  application jetable — arborescence exclue absente, dossier témoin présent.
+
 ## 0.2.21
 - 2026-11-21 — Chaînes de compilation dans l'image : `build-essential`, `python3` + `python3-venv`
   et `openjdk-17-jdk-headless`. L'agent peut désormais compiler du C/C++, exécuter du Python et
