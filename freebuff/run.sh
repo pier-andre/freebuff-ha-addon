@@ -286,33 +286,59 @@ case "$-" in
             tail -n "${lines}" "${file}"
             rm -f "${file}"
         }
+
+        # --- Aide ------------------------------------------------------------
+        # La bannière de démarrage ne garde que l'essentiel : cinq lignes de 45
+        # colonnes au plus, sinon elle se repliait sur trois ou quatre lignes
+        # d'écran sur un téléphone. Le rappel complet vit ici, appelé à la
+        # demande, et chaque libellé y tient sur une seule ligne, français et
+        # anglais côte à côte (22 lignes à chaque connexion devenaient un mur).
+        # `aide` est un alias pour ceux qui le tapent en français.
+        # La commande `curl` de validation de la configuration a été retirée :
+        # l'agent la lance lui-même (voir AGENTS.md), et trois lignes de curl
+        # ne servaient qu'à allonger l'aide.
+        cmds() {
+            cat <<'AIDE'
+
+  Freebuff - commandes / commands
+
+    fr              lancer l'agent / start the agent
+    ex              arreter l'add-on / stop the add-on
+    freebuff login  1re fois / first time
+    freebuff logout fermer la session / sign out
+    apps            add-ons installes / installed
+    applog <cible>  journaux / logs, [n] lignes
+                    <slug|core|supervisor|host>
+                    defaut 200 / default 200
+    cmds            cette aide / this help
+
+  Dossiers / folders
+    /local_apps     add-ons locaux / local add-ons
+    /homeassistant  config HA / HA config
+    /share          partage / shared
+    /data           donnees / data (session, options)
+
+  Fichiers / files
+    /local_apps/AGENTS.md         garde-fous / guardrails
+    /local_apps/.agents/mcp.json  outils MCP / MCP tools
+
+  Telephone / phone
+    bouton Coller, haut droite / Paste, top right
+
+AIDE
+        }
+        alias aide='cmds'
         ;;
 esac
 
 echo
 echo "  Freebuff - Home Assistant"
-echo "  Première utilisation :  freebuff login"
-echo "  First run :             freebuff login"
-echo "  Lancer l'agent :        fr      (= freebuff --trust-agents)"
-echo "  Start the agent :       fr      (= freebuff --trust-agents)"
-echo "  Arreter l'add-on :      ex      (= arret propre)"
-echo "  Stop the add-on :       ex      (= clean stop)"
-echo "  Coller du texte :       bouton Coller en haut a droite (telephone)"
-echo "  Paste text :            Paste button, top right (phone)"
-echo "  Add-ons locaux : /local_apps     Configuration HA : /homeassistant"
-echo "  Local add-ons :  /local_apps     HA configuration : /homeassistant"
-echo "  Garde-fous agent : /local_apps/AGENTS.md (lecture obligatoire)"
-echo "  Agent guardrails : /local_apps/AGENTS.md (required reading)"
-echo "  Outils MCP : /local_apps/.agents/mcp.json (sinon API REST)"
-echo "  MCP tools :  /local_apps/.agents/mcp.json (else REST API)"
-echo "  Journaux :              applog <slug|core|supervisor|host>"
-echo "  Logs :                  applog <slug|core|supervisor|host>"
-echo "  Add-ons installes :     apps"
-echo "  Installed add-ons :     apps"
-echo "  Valider la config HA / Validate HA config :"
-echo "                          curl -s -H \"Authorization: Bearer \$HA_TOKEN\" \\"
-echo "                            -H 'Content-Type: application/json' -d '{}' \\"
-echo "                            \"\$HA_URL/api/services/homeassistant/check_config\""
+echo
+echo "  freebuff login  1re fois / first"
+echo "  fr              lancer / start"
+echo "  ex              arreter / stop"
+echo "  applog <cible>  journaux / logs"
+echo "  cmds            aide / help"
 echo
 PROFILE
 

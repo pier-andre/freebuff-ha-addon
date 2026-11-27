@@ -5,6 +5,19 @@ ligne dans « Non publié » et incrémente simultanément le `version:` de `con
 
 ## Non publié
 
+## 0.2.23
+- 2026-11-26 — Bannière d'ouverture allégée : de 22 lignes à 7 lignes de 34 colonnes au plus,
+  chaque libellé tenant désormais sur une seule ligne, français et anglais côte à côte, au lieu d'une
+  ligne par langue. Sur un téléphone, la bannière passait une trentaine de lignes à l'écran parce que
+  chaque libellé de 80 colonnes se repliait. Un premier passage à 45 colonnes repliait encore les
+  lignes `fr` et `ex` en portrait : les libellés ont été raccourcis (`lancer / start`,
+  `arreter / stop`, `aide / help`), la bannière complète tient maintenant en 34 colonnes.
+  Le rappel complet — raccourcis, dossiers montés, fichiers de garde-fous et MCP, collage sur
+  téléphone — n'est plus affiché à chaque connexion : il passe derrière `cmds` (alias `aide`),
+  appelé à la demande et toujours bilingue. L'exemple `curl` de validation de la configuration
+  disparaît de cette aide : l'agent lance lui-même `check_config` avant de recharger, et trois
+  lignes de `curl` ne faisaient qu'allonger la sortie.
+
 ## 0.2.22
 - 2026-11-23 — `backup_exclude` réparé : les motifs absolus (`/data/freebuff/.cache`)
   ne correspondaient jamais au chemin testé par le Supervisor (`Path.match`, ancré à

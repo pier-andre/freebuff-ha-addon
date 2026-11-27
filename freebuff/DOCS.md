@@ -201,7 +201,7 @@ ne retélécharge donc pas un runtime de 200 Mo. Pour n'avoir que l'exécution, 
 
 ## Raccourcis du terminal
 
-Deux commandes sont disponibles dans le terminal, définies au démarrage dans `/etc/profile.d` :
+Ces commandes sont disponibles dans le terminal, définies au démarrage dans `/etc/profile.d` :
 
 | Commande | Effet |
 | --- | --- |
@@ -209,6 +209,7 @@ Deux commandes sont disponibles dans le terminal, définies au démarrage dans `
 | `ex` | arrête l'add-on depuis le terminal (court pour *exit*), comme le bouton **Arrêter** de Home Assistant |
 | `apps` | liste les add-ons installés (slug, nom, état) |
 | `applog <slug\|core\|supervisor\|host>` | journaux : 200 dernières lignes par défaut, un nombre en second argument |
+| `cmds` (alias `aide`) | rappel de toutes les commandes du terminal, en français et en anglais ; la bannière d'ouverture ne garde que l'essentiel |
 
 `fr` charge `.agents/` — dont le `mcp.json` écrit par l'add-on — sans reposer la question à chaque
 démarrage. Pour changer de dossier, `cd` puis `fr`.
@@ -249,8 +250,12 @@ votre copie du dépôt et reconstruisez : `applog` répondra alors `Refuse (HTTP
 
 L'add-on est **bilingue**, français et anglais, sans option à régler :
 
-- la bannière affichée à l'ouverture de chaque terminal donne chaque ligne en français puis en
-  anglais — les commandes `fr` et `ex` sont les mêmes dans les deux langues ;
+- la bannière d'ouverture est courte — sept lignes, 34 colonnes au plus : chaque libellé y tient sur
+  une seule ligne, français puis anglais côte à côte, au lieu d'être répété deux fois, et aucune
+  ligne ne se replie sur un téléphone en portrait. Les commandes `fr` et `ex` sont les mêmes dans
+  les deux langues ;
+- le rappel complet — raccourcis, dossiers, fichiers, collage — s'affiche à la demande avec `cmds`
+  (alias `aide`), dans les mêmes deux langues ;
 - le bouton **Coller**, le champ de collage et les boutons **Annuler** / **Envoyer** de la page du
   terminal suivent la langue de l'interface Home Assistant. La page lit d'abord l'attribut `lang`
   de la page qui l'encadre — le Frontend y met la langue du profil utilisateur —, puis
@@ -260,9 +265,11 @@ L'add-on est **bilingue**, français et anglais, sans option à régler :
   suit. La version et la langue retenues sont tracées dans la console et dans les attributs
   `data-freebuff-ui` / `data-freebuff-locale` de `<html>`.
 
-**English** — The add-on UI is bilingual. The banner printed in every terminal repeats each line in
-English (`fr` and `ex` are unchanged), and the controls injected into the ttyd page (**Paste**,
-**Cancel**, **Send**, and the paste field) follow the Home Assistant profile language
+**English** — The add-on UI is bilingual. The banner printed in every terminal is short — seven
+lines of 34 columns at most, so nothing wraps on a phone held upright — with French and English side
+by side on each line (`fr` and `ex` are unchanged); the full reminder (shortcuts, folders, files,
+paste) is printed on demand by `cmds` (alias `aide`). The controls injected into the ttyd page
+(**Paste**, **Cancel**, **Send**, and the paste field) follow the Home Assistant profile language
 (the `lang` attribute of the enclosing Home Assistant page, then `selectedLanguage` in
 `localStorage`, which the profile only fills when a choice was saved on that device), then the
 browser language, defaulting to English. Labels refresh without a reload when the profile language

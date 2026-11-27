@@ -34,9 +34,11 @@ Assistant, and can hold a dedicated token for the local Home Assistant API.
   steps for tmux, 50,000-line history), a `viewport` tag, an input field that works with predictive
   keyboards (SwiftKey, Gboard), a height tied to the visual viewport so the input line stays above
   the keyboard, and a **Paste** button that saves typing a text character by character;
-- speaks **French and English**: the terminal banner repeats every line in both languages, and the
-  mobile page controls (**Coller**/**Paste**, **Annuler**/**Cancel**, **Envoyer**/**Send**) follow
-  the Home Assistant interface language, then the browser's.
+- speaks **French and English**: the startup banner is seven lines of 34 columns at most, so it does
+  not wrap on a phone held upright, each line carrying French and English side by side, and `cmds`
+  (alias `aide`) prints the full reminder of commands on demand; the mobile page controls (**Coller**/**Paste**,
+  **Annuler**/**Cancel**, **Envoyer**/**Send**) follow the Home Assistant interface language, then
+  the browser's.
 
 ## Installation
 
