@@ -5,6 +5,7 @@ ligne dans « Non publié » et incrémente simultanément le `version:` de `con
 
 ## Non publié
 
+- 2026-12-04 — `nodejs/node` 26.13.0 → 26.14.0 (mise à jour mineure)
 ## 0.2.23
 - 2026-11-26 — Bannière d'ouverture allégée : de 22 lignes à 7 lignes de 34 colonnes au plus,
   chaque libellé tenant désormais sur une seule ligne, français et anglais côte à côte, au lieu d'une
